@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- System Rules ---
+    match /system/{doc} {
+      allow read: if true; // Public health check
+    }
+
+    // --- Staff Rules ---
+    match /staff/{staffId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn(); 
+    }
+
+    // --- Chat Messages ---
+    match /messages/{messageId} {
+      function isValidMessage(data) {
+        return data.text is string && data.text.size() <= 2000 &&
+               data.senderId == request.auth.uid &&
+               data.senderName is string &&
+               data.senderName.size() <= 100;
+      }
+
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      allow create: if isSignedIn() && isValidMessage(incoming());
+      // No updates or deletes for audit trail? Or maybe allow?
+      allow update, delete: if false; 
+    }
+
+    // --- Vault Files ---
+    match /vault/{fileId} {
+      function isValidFile(data) {
+        return data.name is string && data.name.size() <= 255 &&
+               data.url is string && data.url.size() <= 1000 &&
+               data.uploadedBy == request.auth.uid;
+      }
+
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidFile(incoming());
+      allow update: if isSignedIn() && incoming().uploadedBy == existing().uploadedBy;
+      allow delete: if isSignedIn() && existing().uploadedBy == request.auth.uid;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

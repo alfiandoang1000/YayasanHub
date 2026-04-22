@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "Staff": {
+      "title": "Staff Member",
+      "description": "Information about foundation staff members.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "pin": { "type": "string", "description": "Hashed or plain PIN for restricted access." },
+        "role": { "type": "string", "enum": ["admin", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "pin", "role"]
+    },
+    "Message": {
+      "title": "Chat Message",
+      "description": "Messages exchanged in the live chat.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "type": { "type": "string", "enum": ["text", "image", "file"] },
+        "fileUrl": { "type": "string" },
+        "whatsappRef": { "type": "boolean", "description": "Whether this was bridged from/to WA." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "senderId", "senderName", "createdAt"]
+    },
+    "VaultFile": {
+      "title": "Shared File",
+      "description": "Photos and documents stored in the foundation's vault.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "type": { "type": "string" },
+        "size": { "type": "number" },
+        "uploadedBy": { "type": "string" },
+        "uploaderName": { "type": "string" },
+        "category": { "type": "string", "enum": ["document", "photo", "other"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "url", "type", "uploadedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/staff": {
+      "schema": "Staff",
+      "description": "Collection of authorized staff members."
+    },
+    "/messages": {
+      "schema": "Message",
+      "description": "Global chat room messages."
+    },
+    "/vault": {
+      "schema": "VaultFile",
+      "description": "Storage for documents and photos."
+    }
+  }
+}

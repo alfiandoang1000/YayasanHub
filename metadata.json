@@ -1,0 +1,6 @@
+{
+  "name": "YayasanHub - Platform Koordinasi Staf",
+  "description": "Platform khusus pengelolaan yayasan dengan fitur login PIN, live chat, penyimpanan file, dan integrasi WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
